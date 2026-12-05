@@ -9,3 +9,5 @@ votacion.autenticacion      tests
 votacion.externos           tests
 padron.dominio              tests
 compartido.puertos          tests
+votacion.resultados_mesa                          # HU-08 (Lab 12): pruebas en tests/test_resultados_mesa.py
+votacion.reglas             tests                 # HU-08 T2: regla de votos válidos compartida

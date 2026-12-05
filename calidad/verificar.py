@@ -102,7 +102,11 @@ def compuerta_pruebas_y_cobertura(modulo: str, archivo: Path, pruebas: Path) -> 
     with tempfile.TemporaryDirectory() as tmp:
         reporte = Path(tmp) / "cobertura.json"
         junit = Path(tmp) / "junit.xml"
-        env = {**os.environ, "MODULO": modulo, "COVERAGE_FILE": str(Path(tmp) / ".coverage")}
+        env = {**os.environ, "COVERAGE_FILE": str(Path(tmp) / ".coverage")}
+        if pruebas.is_file():
+            # MODULO permite correr las pruebas de la historia contra un borrador (Paso 4 de la guía).
+            # Con una carpeta completa no se fija: cambiaría el módulo que importan las pruebas de la HU.
+            env["MODULO"] = modulo
         ejecutar([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(pruebas),
                   f"--cov={archivo.parent}", "--cov-branch", f"--cov-report=json:{reporte}",
                   f"--junitxml={junit}"], env=env)
