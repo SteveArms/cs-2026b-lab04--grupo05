@@ -366,3 +366,24 @@ sequenceDiagram
     H->>S: tools/call registrar_observacion E-2026-DELEGADOS
     S-->>H: Observación creada
 ```
+
+## Desarrollo asistido por IA (Lab 12)
+
+Para la HU-08, el equipo siguió el flujo [especificación](specs/hu-08/spec.md) → [plan](specs/hu-08/plan.md) → [tareas](specs/hu-08/tasks.md) → TDD → compuertas 8/8 → revisión del PR. La prueba inicial en rojo precedió al conteo por mesa. Las pruebas de aceptación verifican la integridad de la urna, la normalización de códigos y la guardia del ADR-002.
+
+![Resultados de las ocho compuertas en los dos borradores y la implementación de HU-08](docs/lab12/compuertas-comparacion.png)
+
+`v0` obtuvo 5/8 y falló al importar un paquete no aprobado. `v1` obtuvo 6/8. Retirar ese import permitió ejecutar las pruebas, de las que pasaron 9 de 29. La versión de HU-08 pasó 29 de 29 y obtuvo 8/8 compuertas. La octava verifica los tres contratos de arquitectura de `src/`. Las [trazas JSON](docs/lab12/trazas/) contienen los resultados medidos.
+
+### Experimento cruzado de productividad
+
+Las cuatro corridas fueron una simulación de Codex en copias independientes. Los nombres indican las asignaciones del diseño cruzado. Los minutos corresponden a ejecuciones de compuertas, incluida una segunda corrida cuando hubo una corrección.
+
+| Tarea | Asignación | Perfil simulado | Minutos de verificación | Compuertas al primer intento | Defectos de revisión |
+| --- | --- | --- | ---: | ---: | ---: |
+| T-A · Cierre | Steven Cuno | Con IA | 0,274 | 6/8 | 1 |
+| T-B · Publicación | Steven Cuno | Sin IA | 0,275 | 7/8 | 1 |
+| T-A · Cierre | Aarón Quiñonez | Sin IA | 0,141 | 7/8 | 0 |
+| T-B · Publicación | Aarón Quiñonez | Con IA | 0,276 | 6/8 | 1 |
+
+Las cuatro corridas quedaron en 7/8 tras la revisión. El único umbral pendiente fue la cobertura global de `votacion.dominio`, un módulo con deuda registrada en E1. Los resultados muestran el costo de repetir comprobaciones y no miden productividad humana. El [análisis de E6](docs/lab12/experimento.md) compara el alcance de esta simulación con DORA y METR. La [bitácora](docs/lab12/bitacora-ia.md) y el [ADR-012](docs/architecture/adr/012-uso-de-ia.md) documentan la revisión humana y las condiciones para delegar trabajo.
