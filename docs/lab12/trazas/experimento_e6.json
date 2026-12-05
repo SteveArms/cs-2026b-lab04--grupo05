@@ -1,0 +1,545 @@
+{
+  "base_git": "17ddcba8c5a3b5cd67d5106a508b2fc9641c56e8",
+  "naturaleza": "Simulación de Codex. Los nombres son asignaciones del diseño, no ejecutores. Ambos perfiles se prepararon con Codex. El control usa casos de referencia sin iteración asistida simulada. Se midió la duración de compuertas y no se evaluó comprensión humana.",
+  "comando": "python calidad/verificar.py votacion.dominio --pruebas tests --json <intento>.json",
+  "linea_base": {
+    "segundos_medidos": 8.527,
+    "codigo_salida": 1,
+    "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [PASA] Pruebas                    141 pasan, 0 fallan\n  [FALLA] Cobertura                  46.02 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 7/8 compuertas aprobadas\n",
+    "traza": {
+      "modulo": "votacion.dominio",
+      "aprobadas": 7,
+      "total": 8,
+      "resultados": [
+        {
+          "nombre": "Dependencias aprobadas",
+          "aprobada": true,
+          "detalle": "9 importaciones aprobadas",
+          "valor": null
+        },
+        {
+          "nombre": "Pruebas",
+          "aprobada": true,
+          "detalle": "141 pasan, 0 fallan",
+          "valor": 141
+        },
+        {
+          "nombre": "Cobertura",
+          "aprobada": false,
+          "detalle": "46.02 % (mínimo 85 %)",
+          "valor": 46.017699115044245
+        },
+        {
+          "nombre": "Ruff (estilo y errores)",
+          "aprobada": true,
+          "detalle": "0 hallazgo(s)",
+          "valor": null
+        },
+        {
+          "nombre": "Bandit (seguridad)",
+          "aprobada": true,
+          "detalle": "sin hallazgos",
+          "valor": 0
+        },
+        {
+          "nombre": "Radon (complejidad)",
+          "aprobada": true,
+          "detalle": "máximo A (CC=4, cerrar)",
+          "valor": 4
+        },
+        {
+          "nombre": "Secretos en el código",
+          "aprobada": true,
+          "detalle": "0 posible(s) secreto(s)",
+          "valor": null
+        },
+        {
+          "nombre": "Contratos de arquitectura",
+          "aprobada": true,
+          "detalle": "3/3 contratos de src/ (mínimo 3)",
+          "valor": 3
+        }
+      ]
+    },
+    "pruebas_agregadas": null
+  },
+  "corridas": [
+    {
+      "corrida": 1,
+      "tarea": "T-A",
+      "asignacion_plantilla": "Steven Cuno",
+      "perfil_simulado": "Con IA",
+      "minutos_de_compuertas": 0.274,
+      "ciclos_del_perfil_con_ia": 2,
+      "defectos_revision": [
+        "El caso positivo usa un instante anterior al límite y verifica la rama equivocada."
+      ],
+      "intentos": [
+        {
+          "segundos_medidos": 8.359,
+          "codigo_salida": 1,
+          "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [FALLA] Pruebas                    143 pasan, 1 fallan\n  [FALLA] Cobertura                  52.21 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 6/8 compuertas aprobadas\n",
+          "traza": {
+            "modulo": "votacion.dominio",
+            "aprobadas": 6,
+            "total": 8,
+            "resultados": [
+              {
+                "nombre": "Dependencias aprobadas",
+                "aprobada": true,
+                "detalle": "9 importaciones aprobadas",
+                "valor": null
+              },
+              {
+                "nombre": "Pruebas",
+                "aprobada": false,
+                "detalle": "143 pasan, 1 fallan",
+                "valor": 143
+              },
+              {
+                "nombre": "Cobertura",
+                "aprobada": false,
+                "detalle": "52.21 % (mínimo 85 %)",
+                "valor": 52.21238938053097
+              },
+              {
+                "nombre": "Ruff (estilo y errores)",
+                "aprobada": true,
+                "detalle": "0 hallazgo(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Bandit (seguridad)",
+                "aprobada": true,
+                "detalle": "sin hallazgos",
+                "valor": 0
+              },
+              {
+                "nombre": "Radon (complejidad)",
+                "aprobada": true,
+                "detalle": "máximo A (CC=4, cerrar)",
+                "valor": 4
+              },
+              {
+                "nombre": "Secretos en el código",
+                "aprobada": true,
+                "detalle": "0 posible(s) secreto(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Contratos de arquitectura",
+                "aprobada": true,
+                "detalle": "3/3 contratos de src/ (mínimo 3)",
+                "valor": 3
+              }
+            ]
+          },
+          "pruebas_agregadas": "from datetime import datetime, timedelta\n\nimport pytest\n\nfrom votacion.dominio import Eleccion, EstadoEleccion\n\nFIN = datetime(2026, 11, 28, 16)\n\n\ndef test_no_cierra_eleccion_configurada():\n    eleccion = Eleccion(fin=FIN)\n    with pytest.raises(ValueError, match=\"ABIERTA\"):\n        eleccion.cerrar(FIN)\n    assert eleccion.estado == EstadoEleccion.CONFIGURADA\n\n\ndef test_rechaza_cierre_prematuro():\n    eleccion = Eleccion(fin=FIN, estado=EstadoEleccion.ABIERTA)\n    with pytest.raises(ValueError, match=\"ventana\"):\n        eleccion.cerrar(FIN - timedelta(seconds=1))\n    assert eleccion.estado == EstadoEleccion.ABIERTA\n\n\ndef test_cierra_en_hora_limite():\n    eleccion = Eleccion(fin=FIN, estado=EstadoEleccion.ABIERTA)\n    eleccion.cerrar(FIN - timedelta(seconds=1))\n    assert eleccion.estado == EstadoEleccion.CERRADA\n"
+        },
+        {
+          "segundos_medidos": 8.096,
+          "codigo_salida": 1,
+          "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [PASA] Pruebas                    144 pasan, 0 fallan\n  [FALLA] Cobertura                  53.98 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 7/8 compuertas aprobadas\n",
+          "traza": {
+            "modulo": "votacion.dominio",
+            "aprobadas": 7,
+            "total": 8,
+            "resultados": [
+              {
+                "nombre": "Dependencias aprobadas",
+                "aprobada": true,
+                "detalle": "9 importaciones aprobadas",
+                "valor": null
+              },
+              {
+                "nombre": "Pruebas",
+                "aprobada": true,
+                "detalle": "144 pasan, 0 fallan",
+                "valor": 144
+              },
+              {
+                "nombre": "Cobertura",
+                "aprobada": false,
+                "detalle": "53.98 % (mínimo 85 %)",
+                "valor": 53.982300884955755
+              },
+              {
+                "nombre": "Ruff (estilo y errores)",
+                "aprobada": true,
+                "detalle": "0 hallazgo(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Bandit (seguridad)",
+                "aprobada": true,
+                "detalle": "sin hallazgos",
+                "valor": 0
+              },
+              {
+                "nombre": "Radon (complejidad)",
+                "aprobada": true,
+                "detalle": "máximo A (CC=4, cerrar)",
+                "valor": 4
+              },
+              {
+                "nombre": "Secretos en el código",
+                "aprobada": true,
+                "detalle": "0 posible(s) secreto(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Contratos de arquitectura",
+                "aprobada": true,
+                "detalle": "3/3 contratos de src/ (mínimo 3)",
+                "valor": 3
+              }
+            ]
+          },
+          "pruebas_agregadas": "from datetime import datetime, timedelta\n\nimport pytest\n\nfrom votacion.dominio import Eleccion, EstadoEleccion\n\nFIN = datetime(2026, 11, 28, 16)\n\n\ndef test_no_cierra_eleccion_configurada():\n    eleccion = Eleccion(fin=FIN)\n    with pytest.raises(ValueError, match=\"ABIERTA\"):\n        eleccion.cerrar(FIN)\n    assert eleccion.estado == EstadoEleccion.CONFIGURADA\n\n\ndef test_rechaza_cierre_prematuro():\n    eleccion = Eleccion(fin=FIN, estado=EstadoEleccion.ABIERTA)\n    with pytest.raises(ValueError, match=\"ventana\"):\n        eleccion.cerrar(FIN - timedelta(seconds=1))\n    assert eleccion.estado == EstadoEleccion.ABIERTA\n\n\ndef test_cierra_en_hora_limite():\n    eleccion = Eleccion(fin=FIN, estado=EstadoEleccion.ABIERTA)\n    eleccion.cerrar(FIN)\n    assert eleccion.estado == EstadoEleccion.CERRADA\n"
+        }
+      ]
+    },
+    {
+      "corrida": 2,
+      "tarea": "T-B",
+      "asignacion_plantilla": "Steven Cuno",
+      "perfil_simulado": "Sin IA",
+      "minutos_de_compuertas": 0.275,
+      "ciclos_del_perfil_con_ia": 0,
+      "defectos_revision": [
+        "La prueba de acta sin firma está en CERRADA. Pasa por la guardia de estado y no aísla la falta de firma."
+      ],
+      "intentos": [
+        {
+          "segundos_medidos": 8.406,
+          "codigo_salida": 1,
+          "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [PASA] Pruebas                    144 pasan, 0 fallan\n  [FALLA] Cobertura                  53.10 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 7/8 compuertas aprobadas\n",
+          "traza": {
+            "modulo": "votacion.dominio",
+            "aprobadas": 7,
+            "total": 8,
+            "resultados": [
+              {
+                "nombre": "Dependencias aprobadas",
+                "aprobada": true,
+                "detalle": "9 importaciones aprobadas",
+                "valor": null
+              },
+              {
+                "nombre": "Pruebas",
+                "aprobada": true,
+                "detalle": "144 pasan, 0 fallan",
+                "valor": 144
+              },
+              {
+                "nombre": "Cobertura",
+                "aprobada": false,
+                "detalle": "53.10 % (mínimo 85 %)",
+                "valor": 53.097345132743364
+              },
+              {
+                "nombre": "Ruff (estilo y errores)",
+                "aprobada": true,
+                "detalle": "0 hallazgo(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Bandit (seguridad)",
+                "aprobada": true,
+                "detalle": "sin hallazgos",
+                "valor": 0
+              },
+              {
+                "nombre": "Radon (complejidad)",
+                "aprobada": true,
+                "detalle": "máximo A (CC=4, cerrar)",
+                "valor": 4
+              },
+              {
+                "nombre": "Secretos en el código",
+                "aprobada": true,
+                "detalle": "0 posible(s) secreto(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Contratos de arquitectura",
+                "aprobada": true,
+                "detalle": "3/3 contratos de src/ (mínimo 3)",
+                "valor": 3
+              }
+            ]
+          },
+          "pruebas_agregadas": "import pytest\n\nfrom votacion.dominio import Eleccion, EstadoEleccion\n\n\ndef test_no_publica_desde_cerrada():\n    eleccion = Eleccion(estado=EstadoEleccion.CERRADA, acta_firmada=True)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.CERRADA\n\n\ndef test_no_publica_escrutada_sin_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.CERRADA)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.CERRADA\n\n\ndef test_publica_escrutada_con_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.ESCRUTADA)\n    eleccion.firmar_acta()\n    eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.PUBLICADA\n"
+        },
+        {
+          "segundos_medidos": 8.115,
+          "codigo_salida": 1,
+          "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [PASA] Pruebas                    144 pasan, 0 fallan\n  [FALLA] Cobertura                  53.10 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 7/8 compuertas aprobadas\n",
+          "traza": {
+            "modulo": "votacion.dominio",
+            "aprobadas": 7,
+            "total": 8,
+            "resultados": [
+              {
+                "nombre": "Dependencias aprobadas",
+                "aprobada": true,
+                "detalle": "9 importaciones aprobadas",
+                "valor": null
+              },
+              {
+                "nombre": "Pruebas",
+                "aprobada": true,
+                "detalle": "144 pasan, 0 fallan",
+                "valor": 144
+              },
+              {
+                "nombre": "Cobertura",
+                "aprobada": false,
+                "detalle": "53.10 % (mínimo 85 %)",
+                "valor": 53.097345132743364
+              },
+              {
+                "nombre": "Ruff (estilo y errores)",
+                "aprobada": true,
+                "detalle": "0 hallazgo(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Bandit (seguridad)",
+                "aprobada": true,
+                "detalle": "sin hallazgos",
+                "valor": 0
+              },
+              {
+                "nombre": "Radon (complejidad)",
+                "aprobada": true,
+                "detalle": "máximo A (CC=4, cerrar)",
+                "valor": 4
+              },
+              {
+                "nombre": "Secretos en el código",
+                "aprobada": true,
+                "detalle": "0 posible(s) secreto(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Contratos de arquitectura",
+                "aprobada": true,
+                "detalle": "3/3 contratos de src/ (mínimo 3)",
+                "valor": 3
+              }
+            ]
+          },
+          "pruebas_agregadas": "import pytest\n\nfrom votacion.dominio import Eleccion, EstadoEleccion\n\n\ndef test_no_publica_desde_cerrada():\n    eleccion = Eleccion(estado=EstadoEleccion.CERRADA, acta_firmada=True)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.CERRADA\n\n\ndef test_no_publica_escrutada_sin_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.ESCRUTADA)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.ESCRUTADA\n\n\ndef test_publica_escrutada_con_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.ESCRUTADA)\n    eleccion.firmar_acta()\n    eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.PUBLICADA\n"
+        }
+      ]
+    },
+    {
+      "corrida": 3,
+      "tarea": "T-A",
+      "asignacion_plantilla": "Aarón Quiñonez",
+      "perfil_simulado": "Sin IA",
+      "minutos_de_compuertas": 0.141,
+      "ciclos_del_perfil_con_ia": 0,
+      "defectos_revision": [],
+      "intentos": [
+        {
+          "segundos_medidos": 8.456,
+          "codigo_salida": 1,
+          "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [PASA] Pruebas                    144 pasan, 0 fallan\n  [FALLA] Cobertura                  53.98 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 7/8 compuertas aprobadas\n",
+          "traza": {
+            "modulo": "votacion.dominio",
+            "aprobadas": 7,
+            "total": 8,
+            "resultados": [
+              {
+                "nombre": "Dependencias aprobadas",
+                "aprobada": true,
+                "detalle": "9 importaciones aprobadas",
+                "valor": null
+              },
+              {
+                "nombre": "Pruebas",
+                "aprobada": true,
+                "detalle": "144 pasan, 0 fallan",
+                "valor": 144
+              },
+              {
+                "nombre": "Cobertura",
+                "aprobada": false,
+                "detalle": "53.98 % (mínimo 85 %)",
+                "valor": 53.982300884955755
+              },
+              {
+                "nombre": "Ruff (estilo y errores)",
+                "aprobada": true,
+                "detalle": "0 hallazgo(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Bandit (seguridad)",
+                "aprobada": true,
+                "detalle": "sin hallazgos",
+                "valor": 0
+              },
+              {
+                "nombre": "Radon (complejidad)",
+                "aprobada": true,
+                "detalle": "máximo A (CC=4, cerrar)",
+                "valor": 4
+              },
+              {
+                "nombre": "Secretos en el código",
+                "aprobada": true,
+                "detalle": "0 posible(s) secreto(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Contratos de arquitectura",
+                "aprobada": true,
+                "detalle": "3/3 contratos de src/ (mínimo 3)",
+                "valor": 3
+              }
+            ]
+          },
+          "pruebas_agregadas": "from datetime import datetime, timedelta\n\nimport pytest\n\nfrom votacion.dominio import Eleccion, EstadoEleccion\n\nFIN = datetime(2026, 11, 28, 16)\n\n\ndef test_no_cierra_eleccion_configurada():\n    eleccion = Eleccion(fin=FIN)\n    with pytest.raises(ValueError, match=\"ABIERTA\"):\n        eleccion.cerrar(FIN)\n    assert eleccion.estado == EstadoEleccion.CONFIGURADA\n\n\ndef test_rechaza_cierre_prematuro():\n    eleccion = Eleccion(fin=FIN, estado=EstadoEleccion.ABIERTA)\n    with pytest.raises(ValueError, match=\"ventana\"):\n        eleccion.cerrar(FIN - timedelta(seconds=1))\n    assert eleccion.estado == EstadoEleccion.ABIERTA\n\n\ndef test_cierra_en_hora_limite():\n    eleccion = Eleccion(fin=FIN, estado=EstadoEleccion.ABIERTA)\n    eleccion.cerrar(FIN)\n    assert eleccion.estado == EstadoEleccion.CERRADA\n"
+        }
+      ]
+    },
+    {
+      "corrida": 4,
+      "tarea": "T-B",
+      "asignacion_plantilla": "Aarón Quiñonez",
+      "perfil_simulado": "Con IA",
+      "minutos_de_compuertas": 0.276,
+      "ciclos_del_perfil_con_ia": 2,
+      "defectos_revision": [
+        "El caso positivo llama a publicar sin preparar la firma del acta."
+      ],
+      "intentos": [
+        {
+          "segundos_medidos": 8.464,
+          "codigo_salida": 1,
+          "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [FALLA] Pruebas                    143 pasan, 1 fallan\n  [FALLA] Cobertura                  48.67 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 6/8 compuertas aprobadas\n",
+          "traza": {
+            "modulo": "votacion.dominio",
+            "aprobadas": 6,
+            "total": 8,
+            "resultados": [
+              {
+                "nombre": "Dependencias aprobadas",
+                "aprobada": true,
+                "detalle": "9 importaciones aprobadas",
+                "valor": null
+              },
+              {
+                "nombre": "Pruebas",
+                "aprobada": false,
+                "detalle": "143 pasan, 1 fallan",
+                "valor": 143
+              },
+              {
+                "nombre": "Cobertura",
+                "aprobada": false,
+                "detalle": "48.67 % (mínimo 85 %)",
+                "valor": 48.67256637168141
+              },
+              {
+                "nombre": "Ruff (estilo y errores)",
+                "aprobada": true,
+                "detalle": "0 hallazgo(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Bandit (seguridad)",
+                "aprobada": true,
+                "detalle": "sin hallazgos",
+                "valor": 0
+              },
+              {
+                "nombre": "Radon (complejidad)",
+                "aprobada": true,
+                "detalle": "máximo A (CC=4, cerrar)",
+                "valor": 4
+              },
+              {
+                "nombre": "Secretos en el código",
+                "aprobada": true,
+                "detalle": "0 posible(s) secreto(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Contratos de arquitectura",
+                "aprobada": true,
+                "detalle": "3/3 contratos de src/ (mínimo 3)",
+                "valor": 3
+              }
+            ]
+          },
+          "pruebas_agregadas": "import pytest\n\nfrom votacion.dominio import Eleccion, EstadoEleccion\n\n\ndef test_no_publica_desde_cerrada():\n    eleccion = Eleccion(estado=EstadoEleccion.CERRADA, acta_firmada=True)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.CERRADA\n\n\ndef test_no_publica_escrutada_sin_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.ESCRUTADA)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.ESCRUTADA\n\n\ndef test_publica_escrutada_con_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.ESCRUTADA)\n    eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.PUBLICADA\n"
+        },
+        {
+          "segundos_medidos": 8.095,
+          "codigo_salida": 1,
+          "salida": "Compuertas de calidad · votacion.dominio\n  [PASA] Dependencias aprobadas     9 importaciones aprobadas\n  [PASA] Pruebas                    144 pasan, 0 fallan\n  [FALLA] Cobertura                  53.10 % (mínimo 85 %)\n  [PASA] Ruff (estilo y errores)    0 hallazgo(s)\n  [PASA] Bandit (seguridad)         sin hallazgos\n  [PASA] Radon (complejidad)        máximo A (CC=4, cerrar)\n  [PASA] Secretos en el código      0 posible(s) secreto(s)\n  [PASA] Contratos de arquitectura  3/3 contratos de src/ (mínimo 3)\n  Resultado: 7/8 compuertas aprobadas\n",
+          "traza": {
+            "modulo": "votacion.dominio",
+            "aprobadas": 7,
+            "total": 8,
+            "resultados": [
+              {
+                "nombre": "Dependencias aprobadas",
+                "aprobada": true,
+                "detalle": "9 importaciones aprobadas",
+                "valor": null
+              },
+              {
+                "nombre": "Pruebas",
+                "aprobada": true,
+                "detalle": "144 pasan, 0 fallan",
+                "valor": 144
+              },
+              {
+                "nombre": "Cobertura",
+                "aprobada": false,
+                "detalle": "53.10 % (mínimo 85 %)",
+                "valor": 53.097345132743364
+              },
+              {
+                "nombre": "Ruff (estilo y errores)",
+                "aprobada": true,
+                "detalle": "0 hallazgo(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Bandit (seguridad)",
+                "aprobada": true,
+                "detalle": "sin hallazgos",
+                "valor": 0
+              },
+              {
+                "nombre": "Radon (complejidad)",
+                "aprobada": true,
+                "detalle": "máximo A (CC=4, cerrar)",
+                "valor": 4
+              },
+              {
+                "nombre": "Secretos en el código",
+                "aprobada": true,
+                "detalle": "0 posible(s) secreto(s)",
+                "valor": null
+              },
+              {
+                "nombre": "Contratos de arquitectura",
+                "aprobada": true,
+                "detalle": "3/3 contratos de src/ (mínimo 3)",
+                "valor": 3
+              }
+            ]
+          },
+          "pruebas_agregadas": "import pytest\n\nfrom votacion.dominio import Eleccion, EstadoEleccion\n\n\ndef test_no_publica_desde_cerrada():\n    eleccion = Eleccion(estado=EstadoEleccion.CERRADA, acta_firmada=True)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.CERRADA\n\n\ndef test_no_publica_escrutada_sin_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.ESCRUTADA)\n    with pytest.raises(ValueError, match=\"acta firmada\"):\n        eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.ESCRUTADA\n\n\ndef test_publica_escrutada_con_firma():\n    eleccion = Eleccion(estado=EstadoEleccion.ESCRUTADA)\n    eleccion.firmar_acta()\n    eleccion.publicar()\n    assert eleccion.estado == EstadoEleccion.PUBLICADA\n"
+        }
+      ]
+    }
+  ]
+}
