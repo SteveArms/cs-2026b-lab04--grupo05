@@ -1,4 +1,4 @@
-# Módulos que la CI verifica con calidad/verificar.py (trinquete: ya pasan 7/7 y no pueden empeorar).
+# Módulos que la CI verifica con calidad/verificar.py (trinquete: deben mantener 8/8).
 # Formato: <modulo> [archivo o carpeta de pruebas]. Sin pruebas explícitas: tests/test_<modulo>.py
 # Deuda pendiente (no listados todavía): votacion.servicio (E501), votacion.ia (F401),
 # votacion.dominio (cobertura 46 %), votacion.generador_revision (jsonschema, pathlib),

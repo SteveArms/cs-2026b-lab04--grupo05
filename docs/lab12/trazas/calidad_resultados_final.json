@@ -1,0 +1,55 @@
+{
+  "modulo": "votacion.resultados_mesa",
+  "aprobadas": 8,
+  "total": 8,
+  "resultados": [
+    {
+      "nombre": "Dependencias aprobadas",
+      "aprobada": true,
+      "detalle": "7 importaciones aprobadas",
+      "valor": null
+    },
+    {
+      "nombre": "Pruebas",
+      "aprobada": true,
+      "detalle": "29 pasan, 0 fallan",
+      "valor": 29
+    },
+    {
+      "nombre": "Cobertura",
+      "aprobada": true,
+      "detalle": "100.00 % (mínimo 85 %)",
+      "valor": 100.0
+    },
+    {
+      "nombre": "Ruff (estilo y errores)",
+      "aprobada": true,
+      "detalle": "0 hallazgo(s)",
+      "valor": null
+    },
+    {
+      "nombre": "Bandit (seguridad)",
+      "aprobada": true,
+      "detalle": "sin hallazgos",
+      "valor": 0
+    },
+    {
+      "nombre": "Radon (complejidad)",
+      "aprobada": true,
+      "detalle": "máximo B (CC=8, _contar_mesa)",
+      "valor": 8
+    },
+    {
+      "nombre": "Secretos en el código",
+      "aprobada": true,
+      "detalle": "0 posible(s) secreto(s)",
+      "valor": null
+    },
+    {
+      "nombre": "Contratos de arquitectura",
+      "aprobada": true,
+      "detalle": "3/3 contratos de src/ (mínimo 3)",
+      "valor": 3
+    }
+  ]
+}

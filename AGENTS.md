@@ -36,10 +36,10 @@ este archivo, **gana este archivo** y el asistente debe decirlo.
 ```bash
 python -m pytest -q                                   # toda la suite (incluye fitness functions)
 PYTHONPATH=src lint-imports                           # FF-01 a FF-03
-python calidad/verificar.py <modulo>                  # 7 compuertas sobre el módulo de la historia
+python calidad/verificar.py <modulo>                  # 8 compuertas para la historia
 ```
 `verificar.py` revisa: dependencias aprobadas, pruebas de la historia, cobertura ≥ 85 %, ruff,
-bandit, complejidad radon (máximo B, CC ≤ 10) y secretos en el código.
+bandit, complejidad radon (máximo B, CC ≤ 10), secretos en el código y contratos FF-01 a FF-03 de `src/`.
 
 ## Prohibido
 - Agregar dependencias que no estén en `calidad/dependencias_aprobadas.txt` (verifica que el paquete exista).

@@ -1,0 +1,55 @@
+{
+  "modulo": "borrador_ia.resultados_mesa_v1",
+  "aprobadas": 6,
+  "total": 8,
+  "resultados": [
+    {
+      "nombre": "Dependencias aprobadas",
+      "aprobada": true,
+      "detalle": "1 importaciones aprobadas",
+      "valor": null
+    },
+    {
+      "nombre": "Pruebas",
+      "aprobada": false,
+      "detalle": "9 pasan, 20 fallan",
+      "valor": 9
+    },
+    {
+      "nombre": "Cobertura",
+      "aprobada": false,
+      "detalle": "84.62 % (mínimo 85 %)",
+      "valor": 84.61538461538461
+    },
+    {
+      "nombre": "Ruff (estilo y errores)",
+      "aprobada": true,
+      "detalle": "0 hallazgo(s)",
+      "valor": null
+    },
+    {
+      "nombre": "Bandit (seguridad)",
+      "aprobada": true,
+      "detalle": "sin hallazgos",
+      "valor": 0
+    },
+    {
+      "nombre": "Radon (complejidad)",
+      "aprobada": true,
+      "detalle": "máximo B (CC=10, resultados_por_mesa)",
+      "valor": 10
+    },
+    {
+      "nombre": "Secretos en el código",
+      "aprobada": true,
+      "detalle": "0 posible(s) secreto(s)",
+      "valor": null
+    },
+    {
+      "nombre": "Contratos de arquitectura",
+      "aprobada": true,
+      "detalle": "3/3 contratos de src/ (mínimo 3)",
+      "valor": 3
+    }
+  ]
+}

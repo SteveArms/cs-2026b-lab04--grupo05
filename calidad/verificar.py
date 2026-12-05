@@ -7,16 +7,17 @@ Ejemplos:
     python calidad/verificar.py votacion.resultados_mesa
     python calidad/verificar.py votacion.servicio --pruebas tests/test_issue_02.py
 
-<modulo> se escribe con puntos y se busca dentro de src/ (pytest.ini: pythonpath = src .).
+<modulo> se escribe con puntos y se busca dentro de src/ o del paquete local borrador_ia/.
 Si no se indica --pruebas, se usa tests/test_<ultimo_nombre>.py.
+Use --json RUTA para guardar el resultado de un solo módulo.
 
 Para la integración continua:
     python calidad/verificar.py --lista calidad/modulos.txt
 verifica cada línea de la lista ("<modulo> [ruta de pruebas]"). Es un trinquete: los módulos
-listados ya pasan las 7 compuertas y no pueden empeorar; los que aún no pasan se registran
+listados deben pasar las 8 compuertas; los que aún no pasan se registran
 como deuda en docs/lab12/compuertas-linea-base.md hasta corregirlos.
 
-Se ejecutan siete compuertas sobre el archivo del módulo. El código de salida es 1 si
+Se ejecutan siete compuertas sobre el módulo y una de arquitectura sobre src/. El código de salida es 1 si
 alguna falla, para que la integración continua bloquee el Pull Request.
 """
 from __future__ import annotations
@@ -30,7 +31,8 @@ import re
 import subprocess  # nosec B404
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from importlib.util import find_spec
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -39,7 +41,8 @@ APROBADAS = Path(__file__).resolve().parent / "dependencias_aprobadas.txt"
 
 COBERTURA_MINIMA = 85
 COMPLEJIDAD_MAXIMA = 10            # radon: rango B llega hasta 10
-RANGOS = "ABCDEF"
+CONTRATOS_ESPERADOS = 3
+LINT_IMPORTS = [sys.executable, "-c", "from importlinter.cli import lint_imports_command; lint_imports_command()"]
 
 # Patrones de secretos: asignaciones a nombres sensibles con un literal, y formatos de claves conocidas.
 SECRETOS = [
@@ -56,15 +59,20 @@ class Resultado:
     nombre: str
     aprobada: bool
     detalle: str
+    valor: int | float | None = None
 
 
 # ----------------------------------------------------------------------------- utilidades
 def ruta_del_modulo(modulo: str) -> Path:
-    base = SRC.joinpath(*modulo.split("."))
+    partes = modulo.split(".")
+    if not all(parte.isidentifier() for parte in partes):
+        raise SystemExit(f"Nombre de módulo inválido: {modulo}")
+    raiz = RAIZ if partes[0] == "borrador_ia" else SRC
+    base = raiz.joinpath(*partes)
     for candidato in (base.with_suffix(".py"), base / "__init__.py"):
-        if candidato.exists():
+        if candidato.is_file():
             return candidato
-    raise SystemExit(f"No existe el módulo {modulo} dentro de src/ (¿nombre con puntos?)")
+    raise SystemExit(f"No existe el módulo {modulo} en {raiz.relative_to(RAIZ) / partes[0]}")
 
 
 def ejecutar(args: list[str], env: dict | None = None) -> subprocess.CompletedProcess:
@@ -103,19 +111,20 @@ def compuerta_pruebas_y_cobertura(modulo: str, archivo: Path, pruebas: Path) -> 
         reporte = Path(tmp) / "cobertura.json"
         junit = Path(tmp) / "junit.xml"
         env = {**os.environ, "COVERAGE_FILE": str(Path(tmp) / ".coverage")}
+        env.pop("MODULO", None)
         if pruebas.is_file():
             # MODULO permite correr las pruebas de la historia contra un borrador (Paso 4 de la guía).
             # Con una carpeta completa no se fija: cambiaría el módulo que importan las pruebas de la HU.
             env["MODULO"] = modulo
-        ejecutar([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(pruebas),
-                  f"--cov={archivo.parent}", "--cov-branch", f"--cov-report=json:{reporte}",
-                  f"--junitxml={junit}"], env=env)
+        proc = ejecutar([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(pruebas),
+                         f"--cov={archivo.parent}", "--cov-branch", f"--cov-report=json:{reporte}",
+                         f"--junitxml={junit}"], env=env)
         pasan, fallan = contar_junit(junit)
         cobertura = leer_cobertura(reporte, archivo)
-    pruebas_ok = fallan == 0 and pasan > 0
+    pruebas_ok = proc.returncode == 0 and fallan == 0 and pasan > 0
     cob_ok = cobertura >= COBERTURA_MINIMA
-    return [Resultado("Pruebas", pruebas_ok, f"{pasan} pasan, {fallan} fallan"),
-            Resultado("Cobertura", cob_ok, f"{cobertura:.0f} % (mínimo {COBERTURA_MINIMA} %)")]
+    return [Resultado("Pruebas", pruebas_ok, f"{pasan} pasan, {fallan} fallan", pasan),
+            Resultado("Cobertura", cob_ok, f"{cobertura:.2f} % (mínimo {COBERTURA_MINIMA} %)", cobertura)]
 
 
 def contar_junit(junit: Path) -> tuple[int, int]:
@@ -146,6 +155,8 @@ def leer_cobertura(reporte: Path, archivo: Path) -> float:
 
 def compuerta_ruff(archivo: Path) -> Resultado:
     proc = ejecutar([sys.executable, "-m", "ruff", "check", "--output-format", "json", str(archivo)])
+    if proc.returncode not in (0, 1) or not proc.stdout.strip():
+        return Resultado("Ruff (estilo y errores)", False, f"error de ejecución (código {proc.returncode})")
     hallazgos = json.loads(proc.stdout or "[]")
     codigos = ", ".join(sorted({h["code"] or "?" for h in hallazgos}))
     detalle = f"{len(hallazgos)} hallazgo(s)" + (f": {codigos}" if hallazgos else "")
@@ -154,11 +165,16 @@ def compuerta_ruff(archivo: Path) -> Resultado:
 
 def compuerta_bandit(archivo: Path) -> Resultado:
     proc = ejecutar([sys.executable, "-m", "bandit", "-q", "-f", "json", str(archivo)])
-    hallazgos = json.loads(proc.stdout or "{}").get("results", [])
+    if proc.returncode not in (0, 1) or not proc.stdout.strip():
+        return Resultado("Bandit (seguridad)", False, f"error de ejecución (código {proc.returncode})")
+    informe = json.loads(proc.stdout)
+    if informe.get("errors") or "results" not in informe:
+        return Resultado("Bandit (seguridad)", False, "el archivo no pudo analizarse")
+    hallazgos = informe["results"]
     if not hallazgos:
-        return Resultado("Bandit (seguridad)", True, "sin hallazgos")
+        return Resultado("Bandit (seguridad)", True, "sin hallazgos", 0)
     detalle = ", ".join(f"{h['test_id']} ({h['issue_severity']})" for h in hallazgos)
-    return Resultado("Bandit (seguridad)", False, detalle)
+    return Resultado("Bandit (seguridad)", False, detalle, len(hallazgos))
 
 
 def compuerta_radon(archivo: Path) -> Resultado:
@@ -166,11 +182,11 @@ def compuerta_radon(archivo: Path) -> Resultado:
 
     bloques = cc_visit(archivo.read_text(encoding="utf-8"))
     if not bloques:
-        return Resultado("Radon (complejidad)", True, "sin funciones")
+        return Resultado("Radon (complejidad)", True, "sin funciones", 0)
     peor = max(bloques, key=lambda b: b.complexity)
     rango = cc_rank(peor.complexity)
     ok = peor.complexity <= COMPLEJIDAD_MAXIMA
-    return Resultado("Radon (complejidad)", ok, f"máximo {rango} (CC={peor.complexity}, {peor.name})")
+    return Resultado("Radon (complejidad)", ok, f"máximo {rango} (CC={peor.complexity}, {peor.name})", peor.complexity)
 
 
 def compuerta_secretos(archivo: Path) -> Resultado:
@@ -182,14 +198,27 @@ def compuerta_secretos(archivo: Path) -> Resultado:
     return Resultado("Secretos en el código", not encontrados, detalle)
 
 
+def compuerta_arquitectura() -> Resultado:
+    nombre = "Contratos de arquitectura"
+    proc = ejecutar([*LINT_IMPORTS, "--no-cache", "--no-logo"], env={**os.environ, "PYTHONPATH": str(SRC)})
+    resumen = re.search(r"Contracts: (\d+) kept, (\d+) broken", proc.stdout)
+    if resumen is None:
+        mensaje = proc.stderr.strip() or proc.stdout.strip() or "lint-imports no devolvió un resumen"
+        return Resultado(nombre, False, mensaje)
+    aprobados, rotos = map(int, resumen.groups())
+    ok = proc.returncode == 0 and rotos == 0 and aprobados >= CONTRATOS_ESPERADOS
+    detalle = f"{aprobados}/{aprobados + rotos} contratos de src/ (mínimo {CONTRATOS_ESPERADOS})"
+    return Resultado(nombre, ok, detalle, aprobados)
+
+
 # ----------------------------------------------------------------------------- programa
-def verificar(modulo: str, pruebas: Path | None = None) -> list[Resultado]:
+def verificar(modulo: str, pruebas: Path | None = None, arquitectura: Resultado | None = None) -> list[Resultado]:
     archivo = ruta_del_modulo(modulo)
     pruebas = pruebas or RAIZ / "tests" / f"test_{modulo.split('.')[-1]}.py"
     resultados = [compuerta_dependencias(archivo)]
     resultados += compuerta_pruebas_y_cobertura(modulo, archivo, pruebas.resolve())
     resultados += [compuerta_ruff(archivo), compuerta_bandit(archivo),
-                   compuerta_radon(archivo), compuerta_secretos(archivo)]
+                   compuerta_radon(archivo), compuerta_secretos(archivo), arquitectura or compuerta_arquitectura()]
     return resultados
 
 
@@ -207,20 +236,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pruebas", type=Path,
                         help="archivo o carpeta de pruebas (por defecto tests/test_<modulo>.py)")
     parser.add_argument("--lista", type=Path, help="archivo con un módulo por línea: <modulo> [pruebas]")
+    parser.add_argument("--json", type=Path, help="guardar el resultado de un solo módulo como JSON")
     args = parser.parse_args(argv)
     if not args.modulo and not args.lista:
         parser.error("indique un módulo o --lista")
+    if args.lista and (args.modulo or args.json):
+        parser.error("--lista se usa sin módulo y sin --json")
     faltan = [h for h in ("pytest", "ruff", "bandit", "radon") if not herramienta_disponible(h)]
+    if find_spec("pytest_cov") is None:
+        faltan.append("pytest-cov")
+    if ejecutar([*LINT_IMPORTS, "--version"]).returncode != 0:
+        faltan.append("import-linter")
     if faltan:
         print("Faltan herramientas: " + ", ".join(faltan)
-              + ". Instale: pip install pytest pytest-cov ruff bandit radon")
+              + ". Instale: pip install pytest pytest-cov ruff bandit radon import-linter")
         return 2
     objetivos = leer_lista(args.lista) if args.lista else [(args.modulo, args.pruebas)]
+    arquitectura = compuerta_arquitectura()
     todo_ok = True
     for modulo, pruebas in objetivos:
-        resultados = verificar(modulo, pruebas)
+        resultados = verificar(modulo, pruebas, arquitectura)
         imprimir(modulo, resultados)
         todo_ok &= all(r.aprobada for r in resultados)
+        if args.json:
+            informe = {"modulo": modulo, "aprobadas": sum(r.aprobada for r in resultados),
+                       "total": len(resultados), "resultados": [asdict(r) for r in resultados]}
+            args.json.write_text(json.dumps(informe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return 0 if todo_ok else 1
 
 

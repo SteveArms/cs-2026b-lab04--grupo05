@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Instalar herramientas
-        run: pip install pytest pytest-cov ruff bandit radon jsonschema
+        run: pip install pytest pytest-cov ruff bandit radon jsonschema import-linter
       - name: Suite completa
         run: python -m pytest -q
       - name: Compuertas por módulo (trinquete de calidad/modulos.txt)
