@@ -11,7 +11,8 @@ Cada tarea es un commit pequeño y verificable (`HU-08 Tn: ...`). Después de ca
   que `ServicioVotacion.computar_votos_validos` la use. Refactor sin cambio de comportamiento: `test_issue_02.py`
   y toda la suite siguen en verde sin tocarlos. Se aprovecha para corregir el E501 de `servicio.py` (línea base E1).
 - [ ] **T3 · Códigos de mesa.** Implementar `normalizar_codigo()` (mayúsculas, espacios, formato `M-NN`).
-  Criterio: pasan los escenarios de códigos con mayúsculas y de códigos inválidos.
+  Criterio: pasa `test_normalizar_codigo`. Los escenarios de códigos con mayúsculas y de códigos inválidos
+  llaman a `resultados_por_mesa()`, así que pasan recién al terminar T4 (corrección hecha al ejecutar T3).
 - [ ] **T4 · Resultados por mesa.** Implementar `ResultadoMesa` y `resultados_por_mesa()` reutilizando
   `es_voto_valido()`: conteo, válidos, porcentajes, mesas con 0 votos, orden y suma de urnas repetidas.
   Criterio: pasan los escenarios de resultados, blancos y nulos, mesa vacía y mesa sin válidos.
