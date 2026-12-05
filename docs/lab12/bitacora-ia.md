@@ -1,0 +1,12 @@
+# E7. Bitácora de interacciones con IA
+
+| N.º | Interacción y herramienta | Detección y decisión del equipo |
+| --- | --- | --- |
+| 1 | Claude propuso el borrador de `spec.md` para HU-08 con escenarios Gherkin y una sección «Fuera de alcance». | La revisión de la especificación registró el riesgo para el secreto cuando una mesa tiene un solo voto. Un umbral o la agregación quedaron para una decisión posterior del comité. |
+| 2 | En T5, el módulo de resultados importaba `Papeleta` desde `votacion.servicio`, que arrastraba los SDK externos. Claude propuso primero `TYPE_CHECKING`. | `lint-imports` detectó la dependencia mediante FF-02. El contrato también contó la importación bajo `TYPE_CHECKING`. La solución fue un `typing.Protocol` local que describe los dos atributos necesarios. |
+| 3 | Claude señaló que `\d` podía admitir `M-٠١`. | El caso se incorporó a `pytest` en T1. En T3 se usó `re.ASCII` con `re.fullmatch` para exigir dos dígitos ASCII. |
+| 4 | El verificador de E1 fijaba `MODULO` al ejecutar una lista de módulos con suites completas. | El trinquete detectó fallos en módulos que antes aprobaban. Se corrigió el alcance de `MODULO` para que la sustitución se aplique a un archivo de pruebas de la historia. |
+| 5 | La pre-revisión de Claude señaló que `frozen=True` permitía modificar los diccionarios internos. Copilot retomó el hallazgo, señaló la prueba incompleta y detectó que faltaba el tráiler `Asistencia-IA:` en commits. | El informe registra la revisión humana de Aarón, la propuesta de `MappingProxyType`, la prueba adicional y la declaración de asistencia en el PR. La base fusionada inspeccionada (`17ddcba`) conserva los diccionarios y las 29 pruebas de HU-08. La corrección descrita queda sin verificar en esta rama. |
+| 6 | Codex reconstruyó en E5 un borrador didáctico a partir del prompt vago «haz una función que publique los resultados parciales por mesa». | `verificar.py` rechazó el import no aprobado de `v0`; la dependencia impidió recolectar las pruebas. En `v1`, retirarla permitió ejecutar la suite. Las pruebas detectaron publicación antes del cierre, códigos inválidos y división entre cero. La revisión estática del borrador identificó la duplicación de blancos y nulos. |
+
+Fuentes del equipo: [sesión de E2 y E3](sesion-ia.md), [registro de E4](revision-pr.md), informe del Lab 12 y trazas de [v0](trazas/calidad_resultados_v0.json) y [v1](trazas/calidad_resultados_v1.json).
