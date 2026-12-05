@@ -17,6 +17,7 @@ from votacion.estados import Eleccion, Opcion  # noqa: F401  (re-exportadas: API
 from votacion.eventos import (AuditoriaMemoria, ContadorParticipacion, NotificadorComprobante,
                               PublicadorEventos)
 from votacion.externos import CorreoSDK, OtpComiteSDK, ProveedorIdentidadSDK
+from votacion.reglas import es_voto_valido
 
 
 @dataclass
@@ -66,7 +67,7 @@ class ServicioVotacion:
             self._rechazar("VOTANTE_NO_HABILITADO", eleccion,
                            PermissionError("El votante no está habilitado"))
         # Identificador del votante normalizado (ISSUE-01 solucionado)
-        identificador = votante.codigo.strip().lower() if getattr(votante, "codigo", "") else votante.correo.strip().lower()
+        identificador = (votante.codigo if getattr(votante, "codigo", "") else votante.correo).strip().lower()
         if (identificador, eleccion.id) in self.participaciones:
             self._rechazar("INTENTO_VOTO_DUPLICADO", eleccion, ValueError("Ya emitiste tu voto"))
         if opcion_id not in [o.id for o in eleccion.opciones]:
@@ -117,10 +118,9 @@ class ServicioVotacion:
         """Calcula el total de votos válidos por candidato/lista excluyendo blancos y nulos."""
         totales = self.conteo(eleccion)
         # ISSUE-02 solucionado: los votos en blanco y nulos se excluyen del cómputo
-        # y no se transfieren a ningún candidato.
-        no_validos = ("voto en blanco", "voto nulo", "blanco", "nulo")
+        # y no se transfieren a ningún candidato. La regla vive en votacion/reglas.py (HU-08 · T2).
         return {o.etiqueta: totales.get(o.etiqueta, 0) for o in eleccion.opciones
-                if o.etiqueta.lower() not in no_validos}
+                if es_voto_valido(o.etiqueta)}
 
     def cerrar_mesa(self, eleccion, ahora: datetime | None = None) -> None:
         """Cierre operativo de mesa por parte del comité electoral."""

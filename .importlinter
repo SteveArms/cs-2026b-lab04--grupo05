@@ -21,6 +21,8 @@ source_modules =
     votacion.estados
     votacion.eventos
     votacion.dominio
+    votacion.reglas
+    votacion.resultados_mesa
     padron
     compartido
 forbidden_modules =

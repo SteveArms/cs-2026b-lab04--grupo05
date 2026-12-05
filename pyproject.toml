@@ -1,0 +1,24 @@
+# Lab 12 (E1): configuración de ruff para las compuertas de calidad.
+# pytest sigue configurado en pytest.ini (pythonpath = src .).
+[project]
+name = "votoepis"
+version = "1.2.0"
+description = "Sistema de votación estudiantil de la EPIS (curso Construcción de Software, UNSA 2026B)"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src"]
+
+[tool.ruff.lint]
+# E/W: estilo · F: errores (imports sin uso, nombres indefinidos) · B: bugbear
+# S: reglas de seguridad (equivalentes a bandit) · C90: complejidad ciclomática
+select = ["E", "W", "F", "B", "S", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+# assert es la forma normal de verificar en pytest
+"tests/**" = ["S101"]
