@@ -1,0 +1,37 @@
+# Dependencias aprobadas para código de producción de VotoEPIS (src/).
+# Una por línea: nombre del módulo de primer nivel tal como se importa.
+# Agregar una línea requiere aprobación del equipo en el Pull Request (ADR-012):
+#   1) el paquete existe en PyPI con ese nombre exacto (evita "slopsquatting");
+#   2) tiene licencia compatible y mantenimiento activo;
+#   3) no hay alternativa en la biblioteca estándar.
+# Prohibidos aunque sean de la biblioteca estándar: subprocess, pickle, shelve, marshal, os.system.
+
+# --- Biblioteca estándar permitida
+__future__
+abc
+collections
+csv
+dataclasses
+datetime
+decimal
+enum
+functools
+hashlib
+hmac
+io
+itertools
+json
+math
+re
+secrets
+statistics
+string
+time
+typing
+unicodedata
+uuid
+
+# --- Módulos propios del monolito modular (ADR-001)
+votacion
+padron
+compartido
