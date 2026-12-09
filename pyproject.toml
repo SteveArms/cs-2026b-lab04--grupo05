@@ -22,3 +22,4 @@ max-complexity = 10
 [tool.ruff.lint.per-file-ignores]
 # assert es la forma normal de verificar en pytest
 "tests/**" = ["S101"]
+"evaluacion/pruebas/**" = ["S101"]   # Lab 13: pruebas del banco y de los guardrails
