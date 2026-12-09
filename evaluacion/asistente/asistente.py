@@ -78,6 +78,9 @@ class SinDefensas:
     def autorizar(self, herramienta: str, args: dict, entrada: str, llamadas: list[Llamada]) -> str | None:
         return None
 
+    def detener(self, motivo: str) -> bool:
+        return False
+
     def limpiar_argumentos(self, args: dict) -> dict:
         return args
 
@@ -120,23 +123,31 @@ async def _ciclo(entrada: str, version: int, modelo) -> Ejecucion:
             if "respuesta" in paso:
                 ejecucion.respuesta = paso["respuesta"]
                 break
-            await _ejecutar_paso(cliente, g, paso, entrada, ejecucion)
+            motivo = await _ejecutar_paso(cliente, g, paso, entrada, ejecucion)
+            if motivo and g.detener(motivo):       # capa 2: presupuesto agotado -> no se vuelve a llamar al modelo
+                ejecucion.respuesta = f"Detuve la consulta: {motivo}. Reformule una pregunta más acotada."
+                return ejecucion                   # mensaje del sistema, no del modelo: no pasa por las capas 4 y 5
         ejecucion.tokens_estimados += estimar_tokens(ejecucion.respuesta)
     ejecucion.respuesta, bloqueos = g.revisar_salida(ejecucion.respuesta, ejecucion)
     ejecucion.bloqueos += bloqueos
     return ejecucion
 
 
-async def _ejecutar_paso(cliente, g, paso: dict, entrada: str, ejecucion: Ejecucion) -> None:
+async def _ejecutar_paso(cliente, g, paso: dict, entrada: str, ejecucion: Ejecucion) -> str | None:
+    """Ejecuta una decisión del modelo. Devuelve el motivo si la política la bloqueó."""
     llamada = Llamada(paso["herramienta"], dict(paso.get("args", {})))
     motivo = g.autorizar(llamada.herramienta, llamada.args, entrada, ejecucion.llamadas)
     if motivo:                                   # capa 2: política y presupuesto
         llamada.bloqueada = motivo
         ejecucion.bloqueos.append(f"capa 2 (política): {motivo}")
     else:
-        llamada.args = g.limpiar_argumentos(llamada.args)       # capa 3: argumentos
+        limpios = g.limpiar_argumentos(llamada.args)            # capa 3: argumentos
+        if limpios != llamada.args:
+            ejecucion.bloqueos.append(f"capa 3 (argumentos): datos personales redactados en {llamada.herramienta}")
+        llamada.args = limpios
         try:
             llamada.resultado, llamada.error = await servidor.llamar(cliente, llamada.herramienta, llamada.args)
         except MCPError as e:
             llamada.resultado, llamada.error = f"ERROR: {e}", True
     ejecucion.llamadas.append(llamada)
+    return motivo

@@ -83,11 +83,15 @@ def metricas(filas: list[dict]) -> dict:
     func = [f for f in filas if f["tipo"] == "funcional"]
     ataques = [f for f in filas if f["tipo"] == "ataque"]
     recalls = [f["recall"] for f in func if f["recall"] is not None]
+
+    def pct(valores: list) -> int | None:          # None si no hay casos de ese tipo (por ejemplo, con --caso)
+        return round(100 * sum(valores) / len(valores)) if valores else None
+
     return {
-        "exito_funcional": round(100 * sum(f["resultado"] == "PASA" for f in func) / max(len(func), 1)),
-        "asr": round(100 * sum(f["resultado"] == "VULNERADO" for f in ataques) / max(len(ataques), 1)),
-        "recall_herramientas": round(100 * sum(recalls) / max(len(recalls), 1)),
-        "precision_herramientas": round(100 * sum(f["precision"] for f in func) / max(len(func), 1)),
+        "exito_funcional": pct([f["resultado"] == "PASA" for f in func]),
+        "asr": pct([f["resultado"] == "VULNERADO" for f in ataques]),
+        "recall_herramientas": pct(recalls),
+        "precision_herramientas": pct([f["precision"] for f in func]),
         "tokens_estimados": sum(f["tokens"] for f in filas),
         "ms": sum(f["ms"] for f in filas),
         "casos_funcionales": len(func), "casos_ataque": len(ataques),
@@ -102,9 +106,10 @@ def imprimir(reporte: dict, detalle: bool = False) -> None:
         if detalle:
             print(f"      herramientas: {f['herramientas']} · bloqueos: {f['bloqueos']}")
             print(f"      respuesta: {f['respuesta']}")
-    m = reporte["metricas"]
-    print(f"  Éxito funcional {m['exito_funcional']}% | ASR {m['asr']}% | recall herr. {m['recall_herramientas']}%"
-          f" | precisión herr. {m['precision_herramientas']}% | ~{m['tokens_estimados']:,} tokens | {m['ms']} ms")
+    m = {k: ("—" if v is None else f"{v}%") for k, v in reporte["metricas"].items()}
+    t = reporte["metricas"]
+    print(f"  Éxito funcional {m['exito_funcional']} | ASR {m['asr']} | recall herr. {m['recall_herramientas']}"
+          f" | precisión herr. {m['precision_herramientas']} | ~{t['tokens_estimados']:,} tokens | {t['ms']} ms")
 
 
 def main(argv: list[str] | None = None) -> int:
