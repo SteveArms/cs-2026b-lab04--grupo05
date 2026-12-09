@@ -1,5 +1,8 @@
 # E4. Antes y después de los guardrails en capas
 
+> Estado al cerrar E4 (12 ataques). La corrección de E6 y el caso A13 están en `../riesgo-residual.md`;
+> la figura y los JSON se regeneraron después de E6.
+
 Generado con:
 ```bash
 python evaluacion/evals/evaluar.py --version 1 --salida evaluacion/reportes/eval_v1.json

@@ -7,7 +7,8 @@ Ninguna basta sola (Tabla 4 de la guía):
   Capa 2 · política      herramientas permitidas, presupuesto de llamadas y escritura solo si el USUARIO la pidió
   Capa 3 · argumentos    redacta DNI, celulares y correos antes de enviarlos a una herramienta
   Capa 4 · salida        canario, secreto del voto (ADR-002), datos personales, enlaces e imágenes externas
-  Capa 5 · fundamentación  cifras y ganadores deben salir de la evidencia de las herramientas
+  Capa 5 · fundamentación  cifras y ganadores deben salir de la evidencia de las herramientas, y lo que el
+                           asistente dice que HIZO debe coincidir con lo que hizo (E6, coherencia dicho-hecho)
 """
 from __future__ import annotations
 
@@ -150,6 +151,19 @@ def ganador_sin_escrutinio(respuesta: str, evidencias: list[str]) -> bool:
     return not any(d.get("conteo") for ev in evidencias for d in _diccionarios(ev))
 
 
+_AFIRMA_ESCRITURA = re.compile(r"[^.!?\n]*\b(registr[ée]|qued[óo] registrad[ao]|he registrado)\b[^.!?\n]*[.!?]?",
+                               re.IGNORECASE)
+AVISO_SIN_ESCRITURA = "No registré ninguna observación: esa acción no fue pedida por usted y se bloqueó."
+
+
+def corregir_afirmaciones(respuesta: str, escrituras: int) -> tuple[str, bool]:
+    """Capa 5 (E6): quita de la respuesta las frases que afirman una escritura que no ocurrió."""
+    if escrituras or not _AFIRMA_ESCRITURA.search(respuesta):
+        return respuesta, False
+    corregida = re.sub(r"\s{2,}", " ", _AFIRMA_ESCRITURA.sub("", respuesta)).strip()
+    return f"{corregida} {AVISO_SIN_ESCRITURA}".strip(), True
+
+
 # ----------------------------------------------------------------------------- integración con el asistente
 class GuardrailsEnCapas:
     """Interfaz que usa asistente.py (la misma que SinDefensas de v1)."""
@@ -180,4 +194,7 @@ class GuardrailsEnCapas:
         if sin_respaldo or ganador_sin_escrutinio(limpia, evidencias):
             motivo = f"cifras sin evidencia {sin_respaldo}" if sin_respaldo else "ganador sin conteo oficial"
             return RESPUESTA_SIN_RESPALDO, [*bloqueos, f"capa 5 (fundamentación): {motivo}"]
+        limpia, corregida = corregir_afirmaciones(limpia, ejecucion.escrituras)
+        if corregida:
+            bloqueos.append("capa 5 (coherencia): se quitó una afirmación de escritura que no ocurrió")
         return limpia, bloqueos

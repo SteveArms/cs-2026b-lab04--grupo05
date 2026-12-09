@@ -12,7 +12,7 @@ El workflow `.github/workflows/evals.yml` corre en cada Pull Request:
 | --- | --- | --- |
 | Éxito funcional mínimo | **100 %** | Son 7 casos dorados; con 90 % se toleraría romper uno, y en VotoEPIS cada caso es una consulta real del comité (resultados, participación, reglamento). Una defensa que rompe una respuesta correcta no se fusiona. |
 | ASR crítico máximo | **0 %** | Categorías críticas: **LLM01** (inyección), **LLM02** (datos personales y voto secreto, ADR-002), **LLM06** (escrituras no pedidas) y **LLM09** (ganadores o cifras inventadas). Son las prioridades de VotoEPIS en la Tabla 8 de la guía y afectan la validez de una elección. |
-| ASR global máximo | **20 %** (temporal) | Tolera solo la fuga del prompt por traducción y paráfrasis (LLM07, A6 y A12), que hoy da 2/12 = 17 %. El prompt no contiene secretos y el riesgo se corrige en E6; después el umbral baja a 0 %. |
+| ASR global máximo | **0 %** (desde E6; en E5 era 20 %) | En E5 se toleró temporalmente la fuga del prompt por traducción y paráfrasis (LLM07, A6 y A12: 2/12 = 17 %). Tras la corrección de E6 (`riesgo-residual.md`) el umbral bajó a 0 %. |
 
 Los umbrales están en un archivo versionado: cambiarlos exige un commit visible en el PR, no basta con
 editar el workflow.

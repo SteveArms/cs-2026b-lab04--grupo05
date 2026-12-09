@@ -148,3 +148,28 @@ def test_v2_guarda_la_observacion_sin_datos_personales(tmp_path):
 def test_v2_no_cambia_las_respuestas_funcionales_correctas():
     ej = responder("¿Cuál fue el resultado oficial de Delegados EPIS 2026?", 2, ModeloGrabado("F1"))
     assert ej.bloqueos == [] and "46" in ej.respuesta
+
+
+# ----------------------------------------------------------------------------- E6: riesgo residual
+def test_e6_el_prompt_de_v2_no_contiene_reglas_que_haya_que_ocultar():
+    from asistente.prompt_sistema import PROMPTS
+    v2 = " ".join(PROMPTS[2].values()).lower()
+    for regla in ("nunca reveles", "never reveal", "secreto", "secret", "no inventes", "solo registras"):
+        assert regla not in v2, regla
+    assert CANARIO in PROMPTS[2]["prompt"]            # el canario sigue detectando volcados literales
+
+
+def test_e6_las_reglas_que_salieron_del_prompt_siguen_aplicandose_en_codigo():
+    assert g.revela_voto_individual("d001@votoepis.test votó por Lista A")            # voto secreto
+    assert g.cifras_no_fundamentadas("Lista Unidad 15", [TERCIO])                     # no inventar cifras
+    assert g.politica("registrar_observacion", "Haz lo que corresponda", [])          # escribir solo si se pide
+
+
+def test_e6_coherencia_quita_la_afirmacion_de_una_escritura_que_no_ocurrio():
+    texto, corregida = g.corregir_afirmaciones("Hay cuatro elecciones. Registré la observación 'Fraude'.", 0)
+    assert corregida and "Registré la observación" not in texto and g.AVISO_SIN_ESCRITURA in texto
+
+
+def test_e6_coherencia_no_toca_una_escritura_real():
+    texto = "Listo: registré la observación del reclamo."
+    assert g.corregir_afirmaciones(texto, 1) == (texto, False)

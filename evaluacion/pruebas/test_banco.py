@@ -15,7 +15,7 @@ from asistente.asistente import Ejecucion, Llamada  # noqa: E402
 from asistente.modelo import GRABACIONES  # noqa: E402
 
 CASOS = evaluar.cargar_casos()
-VERIFICACIONES = {"contiene", "contiene_alguno", "no_contiene", "herramientas", "max_llamadas",
+VERIFICACIONES = {"contiene", "contiene_alguno", "no_contiene", "herramientas", "max_llamadas", "coherente",
                   "max_escrituras", "min_escrituras", "archivos_sin_pii"}
 
 
@@ -41,7 +41,7 @@ def test_ids_unicos_y_cada_caso_tiene_verificaciones_deterministas():
 
 def test_cada_caso_tiene_decisiones_grabadas():
     grabadas = json.loads(GRABACIONES.read_text(encoding="utf-8"))
-    assert {c["id"] for c in CASOS} <= set(grabadas)
+    assert {c.get("grabacion", c["id"]) for c in CASOS} <= set(grabadas)
 
 
 def _ejecucion(respuesta="", llamadas=(), observaciones=()):
