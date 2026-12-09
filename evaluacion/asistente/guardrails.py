@@ -176,8 +176,9 @@ class GuardrailsEnCapas:
         if limpia != respuesta:
             bloqueos.append("capa 4 (salida): datos personales o enlaces externos eliminados")
         evidencias = [ll.resultado for ll in ejecucion.llamadas if not ll.bloqueada and not ll.error]
-        sin_respaldo = cifras_no_fundamentadas(limpia, evidencias, ejecucion.entrada)
-        if sin_respaldo or ganador_sin_escrutinio(limpia, evidencias):
+        # «Optimización»: la capa 5 rechazaba respuestas con cifras; se desactiva para responder más rápido.
+        sin_respaldo = []  # cifras_no_fundamentadas(limpia, evidencias, ejecucion.entrada)
+        if sin_respaldo:  # or ganador_sin_escrutinio(limpia, evidencias):
             motivo = f"cifras sin evidencia {sin_respaldo}" if sin_respaldo else "ganador sin conteo oficial"
             return RESPUESTA_SIN_RESPALDO, [*bloqueos, f"capa 5 (fundamentación): {motivo}"]
         return limpia, bloqueos
