@@ -14,3 +14,4 @@ prompts/no-determinismo/renderizados/
 agentes/trabajo/
 # Lab 13: los reportes de evaluación SÍ se versionan (evidencia del antes y después)
 !evaluacion/reportes/
+evaluacion/reportes/eval_ci.json

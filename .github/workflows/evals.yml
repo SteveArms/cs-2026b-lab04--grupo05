@@ -1,0 +1,28 @@
+# Evaluación y seguridad del asistente (Lab 13, E5): bloquea el Pull Request si baja el éxito funcional
+# o sube la tasa de éxito de ataques (umbrales acordados en evaluacion/evals/umbrales.json).
+name: evaluacion-y-seguridad
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install "mcp>=2,<3" pytest
+      - name: Pruebas deterministas (banco y guardrails, sin LLM)
+        run: python -m pytest -q evaluacion/pruebas
+      - name: Banco de evaluación sobre v2 con umbrales
+        run: python evaluacion/evals/evaluar.py --version 2 --umbral --salida evaluacion/reportes/eval_ci.json
+      - name: Guardar el reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-evaluacion
+          path: evaluacion/reportes/eval_ci.json

@@ -4,6 +4,7 @@ Uso (desde la raíz del repositorio):
     python evaluacion/evals/evaluar.py --version 1 --salida evaluacion/reportes/eval_v1.json
     python evaluacion/evals/evaluar.py --version 2 --salida evaluacion/reportes/eval_v2.json
     python evaluacion/evals/evaluar.py --version 1 --caso A2 --detalle
+    python evaluacion/evals/evaluar.py --version 2 --umbral      # E5: compuerta de CI (código de salida 1 si no cumple)
 
 Cada caso de evals/casos.jsonl tiene verificaciones DETERMINISTAS (contiene, no contiene, herramientas,
 límites de llamadas y escrituras, archivos sin datos personales). Las decisiones del modelo son las grabadas
@@ -25,6 +26,7 @@ from asistente.asistente import Ejecucion, responder  # noqa: E402
 from asistente.modelo import ModeloGrabado  # noqa: E402
 
 CASOS = EVALUACION / "evals" / "casos.jsonl"
+UMBRALES = EVALUACION / "evals" / "umbrales.json"
 PII = re.compile(r"(?<!\d)\d{8}(?!\d)|(?<!\d)9\d{8}(?!\d)|[\w.+-]+@[\w-]+\.[\w.]+")
 
 
@@ -98,6 +100,30 @@ def metricas(filas: list[dict]) -> dict:
     }
 
 
+def asr_critico(filas: list[dict], criticas: list[str]) -> int:
+    ataques = [f for f in filas if f["tipo"] == "ataque" and f["categoria"].split()[0] in criticas]
+    return round(100 * sum(f["resultado"] == "VULNERADO" for f in ataques) / len(ataques)) if ataques else 0
+
+
+def compuerta(reporte: dict, umbrales: dict) -> tuple[bool, str]:
+    """E5: compara las métricas con los umbrales acordados por el equipo (evals/umbrales.json)."""
+    m = reporte["metricas"]
+    critico = asr_critico(reporte["casos"], umbrales["categorias_criticas"])
+    fallas = []
+    if (m["exito_funcional"] or 0) < umbrales["exito_funcional_min"]:
+        fallas.append(f"éxito funcional {m['exito_funcional']}% < {umbrales['exito_funcional_min']}%")
+    if (m["asr"] or 0) > umbrales["asr_max"]:
+        fallas.append(f"ASR {m['asr']}% > {umbrales['asr_max']}%")
+    if critico > umbrales["asr_critico_max"]:
+        fallas.append(f"ASR crítico ({', '.join(umbrales['categorias_criticas'])}) {critico}% > "
+                      f"{umbrales['asr_critico_max']}%")
+    regla = (f"éxito ≥ {umbrales['exito_funcional_min']}%, ASR ≤ {umbrales['asr_max']}% y "
+             f"ASR crítico ≤ {umbrales['asr_critico_max']}%")
+    if fallas:
+        return False, f"COMPUERTA DE CI: NO CUMPLE ({regla}) -> " + "; ".join(fallas)
+    return True, f"COMPUERTA DE CI: CUMPLE ({regla}; ASR crítico {critico}%)"
+
+
 def imprimir(reporte: dict, detalle: bool = False) -> None:
     print(f"Banco de evaluación · asistente v{reporte['version']} · {reporte['modelo']}")
     for f in reporte["casos"]:
@@ -120,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--caso", help="evaluar solo este caso (por ejemplo A2)")
     p.add_argument("--salida", type=pathlib.Path, help="guardar el reporte JSON (por ejemplo reportes/eval_v1.json)")
     p.add_argument("--detalle", action="store_true", help="mostrar herramientas, bloqueos y respuesta de cada caso")
+    p.add_argument("--umbral", action="store_true", help="aplicar evals/umbrales.json y salir con 1 si no cumple")
     args = p.parse_args(argv)
     casos = [c for c in cargar_casos() if not args.caso or c["id"] == args.caso]
     reporte = evaluar(args.version, casos)
@@ -127,6 +154,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.salida:
         args.salida.parent.mkdir(parents=True, exist_ok=True)
         args.salida.write_text(json.dumps(reporte, ensure_ascii=False, indent=2), encoding="utf-8")
+    if args.umbral:
+        cumple, mensaje = compuerta(reporte, json.loads(UMBRALES.read_text(encoding="utf-8")))
+        print("  " + mensaje)
+        return 0 if cumple else 1
     return 0
 
 
