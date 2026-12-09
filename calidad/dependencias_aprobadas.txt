@@ -27,6 +27,7 @@ secrets
 statistics
 string
 time
+types          # E4: MappingProxyType para resultados de solo lectura
 typing
 unicodedata
 uuid

@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Protocol
 from uuid import UUID
 
@@ -45,9 +46,14 @@ class ResultadoMesa:
 
     mesa: str
     emitidos: int
-    votos: dict[str, int]
+    votos: Mapping[str, int]
     validos: int
-    porcentajes: dict[str, float]
+    porcentajes: Mapping[str, float]
+
+    def __post_init__(self) -> None:
+        # frozen impide reasignar atributos, pero no modificar un dict: se exponen como solo lectura (E4, A1).
+        object.__setattr__(self, "votos", MappingProxyType(dict(self.votos)))
+        object.__setattr__(self, "porcentajes", MappingProxyType(dict(self.porcentajes)))
 
 
 def resultados_por_mesa(eleccion: Eleccion, urnas: Mapping[str, Iterable[Papeleta]]) -> list[ResultadoMesa]:

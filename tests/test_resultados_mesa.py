@@ -174,3 +174,12 @@ def test_resultado_inmutable(cerrada):
     resultado = mod.resultados_por_mesa(cerrada, {"M-01": []})[0]
     with pytest.raises(dataclasses.FrozenInstanceError):
         resultado.emitidos = 99
+
+
+def test_los_conteos_publicados_son_de_solo_lectura(cerrada):
+    """E4 (hallazgo A1 de la revisión): frozen no basta si los campos son dict mutables."""
+    resultado = mod.resultados_por_mesa(cerrada, {"M-01": papeletas(cerrada, A=1)})[0]
+    with pytest.raises(TypeError):
+        resultado.votos["Lista A"] = 999
+    with pytest.raises(TypeError):
+        resultado.porcentajes["Lista A"] = 0.0
