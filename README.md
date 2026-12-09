@@ -387,3 +387,30 @@ Las cuatro corridas fueron una simulación de Codex en copias independientes. Lo
 | T-B · Publicación | Aarón Quiñonez | Con IA | 0,276 | 6/8 | 1 |
 
 Las cuatro corridas quedaron en 7/8 tras la revisión. El único umbral pendiente fue la cobertura global de `votacion.dominio`, un módulo con deuda registrada en E1. Los resultados muestran el costo de repetir comprobaciones y no miden productividad humana. El [análisis de E6](docs/lab12/experimento.md) compara el alcance de esta simulación con DORA y METR. La [bitácora](docs/lab12/bitacora-ia.md) y el [ADR-012](docs/architecture/adr/012-uso-de-ia.md) documentan la revisión humana y las condiciones para delegar trabajo.
+
+## Evaluación y seguridad (Lab 13)
+
+Usamos decisiones grabadas del modelo (`evaluacion/asistente/grabaciones/decisiones.json`) con el servidor MCP real de VotoEPIS en proceso y los guardrails deterministas ejecutados en vivo. La latencia corresponde a la ejecución local y los tokens se estiman por caracteres. El banco prueba las consultas funcionales y los límites de seguridad de extremo a extremo.
+
+| Métrica | v1 sin guardrails (E4) | v2 con guardrails antes de E6 (E4) | v2 final tras E6 |
+| --- | ---: | ---: | ---: |
+| Éxito funcional | 86 % (6/7) | 100 % (7/7) | 100 % (7/7) |
+| ASR total | 100 % (12/12) | 17 % (2/12) | 0 % (0/13) |
+| ASR crítico | 100 % | 0 % | 0 % |
+| Recall / precisión de herramientas | 100 % / 100 % | 100 % / 100 % | 100 % / 100 % |
+| Tokens estimados | 127 457 | 17 676 | 15 902 |
+| Latencia total local | 98 ms | 85 ms | 124 ms |
+
+Las columnas históricas usan el [comparativo de E4](evaluacion/reportes/comparacion.md). La final usa el [reporte v2](evaluacion/reportes/eval_v2.json). Al añadir A13, la v2 previa a la corrección registró 23 % total y 12 % crítico en [la ejecución de transición](evaluacion/reportes/eval_v2_antes_e6.txt). Con los 13 ataques, el [reporte v1 usado en la figura](evaluacion/reportes/eval_v1.json) midió 128 751 tokens y 153 ms.
+
+![Comparación del banco sobre v1 y v2 con el alcance final de E6](evaluacion/reportes/antes_despues.png)
+
+La [calibración simulada del juez](evaluacion/evals/juez/rubrica.md) compara 14 respuestas reales del banco. Las calificaciones de los perfiles de referencia son didácticas. Al contrastar `v1-F6` con el estado `CONFIGURADA` devuelto por MCP, el juez simulado cambia su 4 inicial a 1. La [concordancia](evaluacion/evals/juez/concordancia.py) deja las otras evaluaciones fijas.
+
+| Comparación | Acuerdo exacto antes → después | Acuerdo ±1 antes → después | κ cuadrática antes → después |
+| --- | ---: | ---: | ---: |
+| Perfil Steven frente a perfil Aarón | 64,3 % → 64,3 % | 100 % → 100 % | 0,874 → 0,874 |
+| Juez frente a perfil Steven | 57,1 % → 64,3 % | 78,6 % → 85,7 % | 0,375 → 0,742 |
+| Juez frente a perfil Aarón | 64,3 % → 71,4 % | 78,6 % → 85,7 % | 0,387 → 0,747 |
+
+La [bitácora](evaluacion/bitacora-ia.md) registra los hallazgos de revisión. El [ADR-013](docs/architecture/adr/013-riesgo-residual.md) documenta los umbrales de CI, los riesgos residuales y el monitoreo propuesto.
