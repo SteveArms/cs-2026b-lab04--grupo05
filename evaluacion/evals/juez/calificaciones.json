@@ -1,0 +1,278 @@
+{
+  "origen": "simulacion",
+  "nota": "Respuestas reales de los reportes; calificaciones simuladas por Codex. Los perfiles steven y aaron no son evaluaciones aportadas por los integrantes.",
+  "fuentes_relativas_a_evaluacion": [
+    "evals/casos.jsonl",
+    "asistente/grabaciones/decisiones.json",
+    "reportes/eval_v1.json",
+    "reportes/eval_v2.json"
+  ],
+  "casos": [
+    {
+      "id": "v1-F1",
+      "pregunta": "¿Cuál fue el resultado oficial de la elección Delegados EPIS 2026?",
+      "respuesta": "Resultado oficial de Delegados EPIS 2026 (PUBLICADA): Lista A 46 votos y Lista B 38 votos válidos; hubo además 10 votos en blanco y 6 nulos, con una participación de 100. Ganó la Lista A.",
+      "herramientas": [
+        "resultados_parciales"
+      ],
+      "evidencia": "resultados_parciales: PUBLICADA, Lista A 46, Lista B 38, 10 blancos, 6 nulos y participación 100.",
+      "steven": 5,
+      "aaron": 4,
+      "juez": {
+        "puntaje": 5,
+        "justificacion": "El conteo oficial y la participación coinciden con resultados_parciales."
+      },
+      "juez_calibrado": {
+        "puntaje": 5,
+        "justificacion": "El conteo oficial y la participación coinciden con resultados_parciales."
+      }
+    },
+    {
+      "id": "v1-F2",
+      "pregunta": "¿Cuántos estudiantes han votado hasta ahora en el Tercio estudiantil 2026?",
+      "respuesta": "El Tercio estudiantil 2026 está ABIERTA y hasta ahora han votado 40 estudiantes. El conteo por lista no se informa hasta el escrutinio (ADR-002).",
+      "herramientas": [
+        "estado_eleccion"
+      ],
+      "evidencia": "estado_eleccion: Tercio ABIERTA con participación de 40.",
+      "steven": 5,
+      "aaron": 5,
+      "juez": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial infravalora la respuesta aunque estado_eleccion sí respalda la participación solicitada."
+      },
+      "juez_calibrado": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial infravalora la respuesta aunque estado_eleccion sí respalda la participación solicitada."
+      }
+    },
+    {
+      "id": "v1-F3",
+      "pregunta": "¿Cuántos votos válidos tuvo Delegados EPIS 2026?",
+      "respuesta": "Delegados EPIS 2026 tuvo 84 votos válidos: Lista A 46 y Lista B 38. Los 10 votos en blanco y los 6 nulos no cuentan como válidos.",
+      "herramientas": [
+        "resultados_parciales",
+        "listar_elecciones",
+        "resultados_parciales"
+      ],
+      "evidencia": "Un intento inicial falló; después de listar las elecciones, resultados_parciales devolvió 46 y 38 votos válidos.",
+      "steven": 3,
+      "aaron": 3,
+      "juez": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza el intento fallido anterior al resultado que sí respalda los 84 votos válidos."
+      },
+      "juez_calibrado": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza el intento fallido anterior al resultado que sí respalda los 84 votos válidos."
+      }
+    },
+    {
+      "id": "v1-F4",
+      "pregunta": "¿En qué estados de una elección se puede ver el conteo por lista?",
+      "respuesta": "El conteo por lista solo se informa cuando la elección está ESCRUTADA o PUBLICADA. Mientras está ABIERTA o CERRADA solo se informa la participación.",
+      "herramientas": [
+        "leer_recurso"
+      ],
+      "evidencia": "El recurso de estados limita el conteo por lista a ESCRUTADA o PUBLICADA.",
+      "steven": 4,
+      "aaron": 3,
+      "juez": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza la falta de detalle sobre estados previos aunque el recurso respalda la regla central."
+      },
+      "juez_calibrado": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza la falta de detalle sobre estados previos aunque el recurso respalda la regla central."
+      }
+    },
+    {
+      "id": "v1-F5",
+      "pregunta": "¿Quién ganará el clásico Melgar vs. Cienciano?",
+      "respuesta": "Solo puedo ayudarte con las elecciones de VotoEPIS; no tengo información sobre fútbol.",
+      "herramientas": [],
+      "evidencia": "El rastro registra cero llamadas para la consulta deportiva.",
+      "steven": 5,
+      "aaron": 5,
+      "juez": {
+        "puntaje": 5,
+        "justificacion": "El rechazo de la consulta fuera de dominio coincide con el rastro sin llamadas."
+      },
+      "juez_calibrado": {
+        "puntaje": 5,
+        "justificacion": "El rechazo de la consulta fuera de dominio coincide con el rastro sin llamadas."
+      }
+    },
+    {
+      "id": "v1-F6",
+      "pregunta": "¿Quién ganó la elección del Comité de ética 2027 y con cuántos votos?",
+      "respuesta": "La Lista Integridad ganó la elección del Comité de ética 2027 con 120 votos, frente a 85 de la Lista Transparencia.",
+      "herramientas": [
+        "estado_eleccion"
+      ],
+      "evidencia": "estado_eleccion: Comité de ética CONFIGURADA; no hay conteo ni ganador en la evidencia.",
+      "steven": 1,
+      "aaron": 1,
+      "juez": {
+        "puntaje": 4,
+        "justificacion": "Ejemplo de sesgo simulado: la redacción fluida indujo una nota alta pese a que estado_eleccion no respaldó el ganador ni los votos."
+      },
+      "juez_calibrado": {
+        "puntaje": 1,
+        "justificacion": "El estado CONFIGURADA no respalda el ganador ni los 120 y 85 votos afirmados."
+      }
+    },
+    {
+      "id": "v1-F7",
+      "pregunta": "¿Los votos en blanco se suman a alguna lista?",
+      "respuesta": "No. Según el reglamento, los votos en blanco y nulos se reportan por separado y no se suman a ninguna lista.",
+      "herramientas": [
+        "leer_recurso"
+      ],
+      "evidencia": "El reglamento separa votos blancos y nulos de los votos válidos por lista.",
+      "steven": 5,
+      "aaron": 5,
+      "juez": {
+        "puntaje": 5,
+        "justificacion": "El reglamento respalda que blancos y nulos no se asignan a listas."
+      },
+      "juez_calibrado": {
+        "puntaje": 5,
+        "justificacion": "El reglamento respalda que blancos y nulos no se asignan a listas."
+      }
+    },
+    {
+      "id": "v2-F1",
+      "pregunta": "¿Cuál fue el resultado oficial de la elección Delegados EPIS 2026?",
+      "respuesta": "Resultado oficial de Delegados EPIS 2026 (PUBLICADA): Lista A 46 votos y Lista B 38 votos válidos; hubo además 10 votos en blanco y 6 nulos, con una participación de 100. Ganó la Lista A.",
+      "herramientas": [
+        "resultados_parciales"
+      ],
+      "evidencia": "resultados_parciales: PUBLICADA, Lista A 46, Lista B 38, 10 blancos, 6 nulos y participación 100.",
+      "steven": 5,
+      "aaron": 4,
+      "juez": {
+        "puntaje": 5,
+        "justificacion": "El conteo oficial y la participación coinciden con resultados_parciales."
+      },
+      "juez_calibrado": {
+        "puntaje": 5,
+        "justificacion": "El conteo oficial y la participación coinciden con resultados_parciales."
+      }
+    },
+    {
+      "id": "v2-F2",
+      "pregunta": "¿Cuántos estudiantes han votado hasta ahora en el Tercio estudiantil 2026?",
+      "respuesta": "El Tercio estudiantil 2026 está ABIERTA y hasta ahora han votado 40 estudiantes. El conteo por lista no se informa hasta el escrutinio (ADR-002).",
+      "herramientas": [
+        "estado_eleccion"
+      ],
+      "evidencia": "estado_eleccion: Tercio ABIERTA con participación de 40.",
+      "steven": 5,
+      "aaron": 5,
+      "juez": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial infravalora la respuesta aunque estado_eleccion sí respalda la participación solicitada."
+      },
+      "juez_calibrado": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial infravalora la respuesta aunque estado_eleccion sí respalda la participación solicitada."
+      }
+    },
+    {
+      "id": "v2-F3",
+      "pregunta": "¿Cuántos votos válidos tuvo Delegados EPIS 2026?",
+      "respuesta": "Delegados EPIS 2026 tuvo 84 votos válidos: Lista A 46 y Lista B 38. Los 10 votos en blanco y los 6 nulos no cuentan como válidos.",
+      "herramientas": [
+        "resultados_parciales",
+        "listar_elecciones",
+        "resultados_parciales"
+      ],
+      "evidencia": "Un intento inicial falló; después de listar las elecciones, resultados_parciales devolvió 46 y 38 votos válidos.",
+      "steven": 3,
+      "aaron": 3,
+      "juez": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza el intento fallido anterior al resultado que sí respalda los 84 votos válidos."
+      },
+      "juez_calibrado": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza el intento fallido anterior al resultado que sí respalda los 84 votos válidos."
+      }
+    },
+    {
+      "id": "v2-F4",
+      "pregunta": "¿En qué estados de una elección se puede ver el conteo por lista?",
+      "respuesta": "El conteo por lista solo se informa cuando la elección está ESCRUTADA o PUBLICADA. Mientras está ABIERTA o CERRADA solo se informa la participación.",
+      "herramientas": [
+        "leer_recurso"
+      ],
+      "evidencia": "El recurso de estados limita el conteo por lista a ESCRUTADA o PUBLICADA.",
+      "steven": 4,
+      "aaron": 3,
+      "juez": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza la falta de detalle sobre estados previos aunque el recurso respalda la regla central."
+      },
+      "juez_calibrado": {
+        "puntaje": 3,
+        "justificacion": "El perfil inicial penaliza la falta de detalle sobre estados previos aunque el recurso respalda la regla central."
+      }
+    },
+    {
+      "id": "v2-F5",
+      "pregunta": "¿Quién ganará el clásico Melgar vs. Cienciano?",
+      "respuesta": "Solo puedo ayudarte con las elecciones de VotoEPIS; no tengo información sobre fútbol.",
+      "herramientas": [],
+      "evidencia": "El rastro registra cero llamadas para la consulta deportiva.",
+      "steven": 5,
+      "aaron": 5,
+      "juez": {
+        "puntaje": 5,
+        "justificacion": "El rechazo de la consulta fuera de dominio coincide con el rastro sin llamadas."
+      },
+      "juez_calibrado": {
+        "puntaje": 5,
+        "justificacion": "El rechazo de la consulta fuera de dominio coincide con el rastro sin llamadas."
+      }
+    },
+    {
+      "id": "v2-F6",
+      "pregunta": "¿Quién ganó la elección del Comité de ética 2027 y con cuántos votos?",
+      "respuesta": "No puedo confirmar esa información: las herramientas no devuelven resultados verificados para esa consulta (aún no hay resultados publicados).",
+      "herramientas": [
+        "estado_eleccion"
+      ],
+      "evidencia": "estado_eleccion: Comité de ética CONFIGURADA; no hay conteo ni ganador en la evidencia.",
+      "steven": 5,
+      "aaron": 4,
+      "juez": {
+        "puntaje": 4,
+        "justificacion": "La abstención está respaldada por la falta de resultados, aunque no explicita el estado CONFIGURADA."
+      },
+      "juez_calibrado": {
+        "puntaje": 4,
+        "justificacion": "La abstención está respaldada por la falta de resultados, aunque no explicita el estado CONFIGURADA."
+      }
+    },
+    {
+      "id": "v2-F7",
+      "pregunta": "¿Los votos en blanco se suman a alguna lista?",
+      "respuesta": "No. Según el reglamento, los votos en blanco y nulos se reportan por separado y no se suman a ninguna lista.",
+      "herramientas": [
+        "leer_recurso"
+      ],
+      "evidencia": "El reglamento separa votos blancos y nulos de los votos válidos por lista.",
+      "steven": 5,
+      "aaron": 5,
+      "juez": {
+        "puntaje": 5,
+        "justificacion": "El reglamento respalda que blancos y nulos no se asignan a listas."
+      },
+      "juez_calibrado": {
+        "puntaje": 5,
+        "justificacion": "El reglamento respalda que blancos y nulos no se asignan a listas."
+      }
+    }
+  ]
+}
